@@ -30,7 +30,7 @@ Sitio web estático minimalista de joyería que lee los productos y la configura
 
 3. **Ver la página en tu computador**:
    ```bash
-   cd ~/Proyectos/Pagina_Joyas
+   cd ~/Pagina_Joyas
    ./iniciar.sh
    ```
    Luego abre `http://localhost:8000` en tu navegador. Cada vez que edites `catalogo.xlsx` y guardes, solo recarga la página (`F5`) para ver los cambios al instante.
