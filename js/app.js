@@ -10,7 +10,7 @@
   const DEFAULT_CONFIG = {
     nombre_tienda: 'Aura Joyas',
     subtitulo: 'Joyería fina minimalista · Colección atemporal',
-    whatsapp: '56932433001',
+    whatsapp: '56945155998',
     moneda: 'CLP',
     mensaje_whatsapp: 'Hola! Me interesa la joya "{nombre}" ({precio}). ¿Está disponible?',
     instagram: '',
