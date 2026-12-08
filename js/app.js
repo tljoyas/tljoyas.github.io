@@ -8,7 +8,7 @@
   const EXCEL_URL = './catalogo.xlsx';
 
   const DEFAULT_CONFIG = {
-    nombre_tienda: 'Aura Joyas',
+    nombre_tienda: 'TL Joyas',
     subtitulo: 'Joyería fina minimalista · Colección atemporal',
     whatsapp: '56945155998',
     moneda: 'CLP',

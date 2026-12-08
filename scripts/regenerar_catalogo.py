@@ -96,12 +96,12 @@ PRODUCTOS_ROWS = [
 CONFIG_HEADERS = ["Campo", "Valor", "Ayuda"]
 
 CONFIG_ROWS = [
-    ["Nombre_Tienda", "Aura Joyas", "Nombre que aparece en el encabezado, pestaña y pie de página"],
+    ["Nombre_Tienda", "TL Joyas", "Nombre que aparece en el encabezado, pestaña y pie de página"],
     ["Subtitulo", "Joyería fina minimalista · Colección atemporal", "Frase corta debajo del título principal"],
     ["Whatsapp", "56945155998", "Tu número de WhatsApp con código de país (ej: +56 9 4515 5998 o 56945155998)"],
     ["Moneda", "CLP", "Código de moneda (CLP por defecto)"],
     ["Mensaje_Whatsapp", "Hola! Me interesa la joya \"{nombre}\" ({precio}). ¿Está disponible?", "Plantilla del mensaje. Puedes usar {nombre} y {precio}"],
-    ["Instagram", "@aurajoyas.cl", "Opcional: tu usuario de Instagram (déjalo vacío para ocultarlo)"],
+    ["Instagram", "@tljoyas.cl", "Opcional: tu usuario de Instagram (déjalo vacío para ocultarlo)"],
     ["Ubicacion", "Santiago, Chile", "Opcional: ciudad o modalidad de envíos"],
 ]
 
