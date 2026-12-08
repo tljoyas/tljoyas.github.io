@@ -30,6 +30,7 @@
     config: { ...DEFAULT_CONFIG },
     products: [],
     filtered: [],
+    selectedGender: 'Todos',
     selectedCategory: 'Todas',
     searchQuery: '',
     sortBy: 'featured',
@@ -43,6 +44,8 @@
     headerWaBtn: document.getElementById('header-wa-btn'),
     heroSubtitle: document.getElementById('hero-subtitle'),
     controlsSection: document.getElementById('controls-section'),
+    genderBar: document.getElementById('gender-bar'),
+    genderTabs: document.getElementById('gender-tabs'),
     categoryPills: document.getElementById('category-pills'),
     searchInput: document.getElementById('search-input'),
     sortSelect: document.getElementById('sort-select'),
@@ -149,6 +152,33 @@
     return defaultValue;
   }
 
+  function normalizeGender(raw) {
+    const k = normalizeKey(raw);
+    if (!k) return '';
+    if (['hombre', 'hombres', 'masculino', 'caballero', 'caballeros', 'el', 'men', 'man', 'male', 'h'].includes(k)) {
+      return 'Hombre';
+    }
+    if (['mujer', 'mujeres', 'femenino', 'dama', 'damas', 'ella', 'women', 'woman', 'female', 'f'].includes(k)) {
+      return 'Mujer';
+    }
+    if (['unisex', 'ambos', 'todos', 'todas', 'mixto', 'u'].includes(k)) {
+      return 'Unisex';
+    }
+    return String(raw).trim();
+  }
+
+  function matchesGender(product, selectedGender) {
+    if (selectedGender === 'Todos') return true;
+    if (!product.genero) return false;
+    if (product.genero === 'Unisex') return true;
+    return product.genero === selectedGender;
+  }
+
+  function formatMetaLabel(product) {
+    const parts = [product.categoria, product.genero].filter(Boolean);
+    return parts.join(' · ');
+  }
+
   function resolveImagePath(raw) {
     const val = String(raw || '').trim();
     if (!val) return PLACEHOLDER_IMG;
@@ -253,6 +283,7 @@
         const foto = extractField(norm, ['foto', 'imagen', 'foto_1', 'foto1', 'image', 'img', 'foto_url']);
         const precioRaw = extractField(norm, ['precio', 'valor', 'price']);
         const descripcion = extractField(norm, ['descripcion', 'detalle', 'detalles', 'description']);
+        const generoRaw = extractField(norm, ['genero', 'sexo', 'para', 'publico', 'linea', 'gender']);
         const categoria = extractField(norm, ['categoria', 'tipo', 'coleccion', 'category']);
         const material = extractField(norm, ['material', 'materiales', 'especificaciones', 'ficha']);
         const disponibleRaw = extractField(norm, ['disponible', 'stock', 'estado']);
@@ -280,6 +311,7 @@
           fotos: photos,
           precio: parsePrice(precioRaw),
           descripcion: descripcion || 'Pieza seleccionada de nuestra colección. Consúltanos por WhatsApp para conocer medidas y detalles.',
+          genero: normalizeGender(generoRaw),
           categoria,
           material,
           disponible: parseBool(disponibleRaw, true),
@@ -323,10 +355,62 @@
     dom.footerMeta.innerHTML = metaItems.join('');
   }
 
+  function getAvailableGenders() {
+    const present = new Set(state.products.map((p) => p.genero).filter(Boolean));
+    if (present.size === 0) return [];
+
+    const options = ['Todos'];
+    const hasUnisex = present.has('Unisex');
+    if (present.has('Mujer') || hasUnisex) options.push('Mujer');
+    if (present.has('Hombre') || hasUnisex) options.push('Hombre');
+
+    for (const g of present) {
+      if (g !== 'Mujer' && g !== 'Hombre' && g !== 'Unisex') {
+        options.push(g);
+      }
+    }
+    return options;
+  }
+
+  function renderGenderTabs() {
+    const genders = getAvailableGenders();
+
+    if (genders.length === 0) {
+      dom.genderTabs.innerHTML = '';
+      dom.genderBar.hidden = true;
+      return;
+    }
+
+    dom.genderBar.hidden = false;
+    dom.genderTabs.innerHTML = genders
+      .map((gender) => {
+        const active = gender === state.selectedGender ? ' is-active' : '';
+        const count = state.products.filter((p) => matchesGender(p, gender)).length;
+        return `
+          <button
+            type="button"
+            class="gender-tab${active}"
+            data-gender="${escapeHtml(gender)}"
+            role="tab"
+            aria-selected="${gender === state.selectedGender}"
+          >
+            <span>${escapeHtml(gender)}</span>
+            <span class="gender-tab-count">${count}</span>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
   function renderCategoryPills() {
+    const scopedProducts = state.products.filter((p) => matchesGender(p, state.selectedGender));
     const categories = Array.from(
-      new Set(state.products.map((p) => p.categoria).filter(Boolean))
+      new Set(scopedProducts.map((p) => p.categoria).filter(Boolean))
     );
+
+    if (state.selectedCategory !== 'Todas' && !categories.includes(state.selectedCategory)) {
+      state.selectedCategory = 'Todas';
+    }
 
     if (categories.length === 0) {
       dom.categoryPills.innerHTML = '';
@@ -348,11 +432,12 @@
     const q = normalizeKey(state.searchQuery);
 
     let list = state.products.filter((p) => {
+      if (!matchesGender(p, state.selectedGender)) return false;
       const matchCat =
         state.selectedCategory === 'Todas' || p.categoria === state.selectedCategory;
       if (!matchCat) return false;
       if (!q) return true;
-      const haystack = normalizeKey(`${p.nombre} ${p.descripcion} ${p.categoria} ${p.material}`);
+      const haystack = normalizeKey(`${p.nombre} ${p.descripcion} ${p.genero} ${p.categoria} ${p.material}`);
       return haystack.includes(q);
     });
 
@@ -373,26 +458,33 @@
   function renderGrid() {
     const items = state.filtered;
     const total = state.products.length;
+    const activeFilters = [];
+    if (state.selectedGender !== 'Todos') activeFilters.push(state.selectedGender);
+    if (state.selectedCategory !== 'Todas') activeFilters.push(state.selectedCategory);
+    const filterSuffix = activeFilters.length ? ` · ${activeFilters.join(' › ')}` : '';
+
     dom.catalogCount.textContent =
-      items.length === total
+      items.length === total && !activeFilters.length
         ? `${total} ${total === 1 ? 'pieza disponible' : 'piezas en colección'}`
-        : `Mostrando ${items.length} de ${total} piezas`;
+        : `Mostrando ${items.length} ${items.length === 1 ? 'pieza' : 'piezas'}${filterSuffix}`;
 
     if (items.length === 0) {
       dom.catalogGrid.innerHTML = '';
       dom.stateContainer.innerHTML = `
         <div class="state-panel">
           <h2>No encontramos coincidencias</h2>
-          <p>Prueba con otra palabra o selecciona "Todas" para ver el catálogo completo.</p>
+          <p>Prueba con otra palabra o selecciona "Todos" para ver el catálogo completo.</p>
           <button type="button" class="dropzone-btn" id="reset-filters-btn">Ver todas las joyas</button>
         </div>
       `;
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
+          state.selectedGender = 'Todos';
           state.selectedCategory = 'Todas';
           state.searchQuery = '';
           dom.searchInput.value = '';
+          renderGenderTabs();
           renderCategoryPills();
           filterAndSortProducts();
         });
@@ -410,6 +502,7 @@
         } else if (product.destacado) {
           badges.push('<span class="badge badge-featured">Destacado</span>');
         }
+        const metaLabel = formatMetaLabel(product);
 
         return `
           <article class="product-card" data-slug="${escapeHtml(product.slug)}" tabindex="0" role="button" aria-label="Ver detalle de ${escapeHtml(product.nombre)}">
@@ -425,7 +518,7 @@
             </div>
 
             <div class="card-body">
-              ${product.categoria ? `<span class="card-category">${escapeHtml(product.categoria)}</span>` : ''}
+              ${metaLabel ? `<span class="card-category">${escapeHtml(metaLabel)}</span>` : ''}
               <h2 class="card-title">${escapeHtml(product.nombre)}</h2>
               <p class="card-price">${escapeHtml(formatPrice(product.precio))}</p>
 
@@ -546,7 +639,7 @@
     }
 
     // Textos y metadatos
-    dom.detailCategory.textContent = product.categoria || 'Colección';
+    dom.detailCategory.textContent = formatMetaLabel(product) || 'Colección';
     dom.detailStatus.textContent = product.disponible ? 'Disponible' : 'Agotado';
     dom.detailStatus.classList.toggle('is-soldout', !product.disponible);
     dom.detailTitle.textContent = product.nombre;
@@ -625,6 +718,7 @@
 
     state.config = config;
     state.products = products;
+    state.selectedGender = 'Todos';
     state.selectedCategory = 'Todas';
     state.searchQuery = '';
     dom.searchInput.value = '';
@@ -644,6 +738,7 @@
     }
 
     dom.controlsSection.hidden = false;
+    renderGenderTabs();
     renderCategoryPills();
     filterAndSortProducts();
     syncFromHash();
@@ -690,6 +785,16 @@
       e.preventDefault();
       const product = state.products.find((p) => p.slug === card.dataset.slug);
       if (product) openDetail(product, true);
+    });
+
+    // Filtro de género (Hombre / Mujer / Todos)
+    dom.genderTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gender-tab');
+      if (!btn) return;
+      state.selectedGender = btn.dataset.gender;
+      renderGenderTabs();
+      renderCategoryPills();
+      filterAndSortProducts();
     });
 
     // Filtros de categoría

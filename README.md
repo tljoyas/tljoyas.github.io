@@ -5,7 +5,7 @@ Sitio web estático minimalista de joyería que lee los productos y la configura
 ## Estructura del proyecto
 
 - `catalogo.xlsx` — Archivo Excel editable con dos hojas:
-  - **`Productos`**: listado de joyas (`Nombre`, `Foto`, `Precio`, `Descripcion` y columnas opcionales como `Categoria`, `Material`, `Disponible`, `Destacado`, `Foto2`, `Foto3`).
+  - **`Productos`**: listado de joyas (`Nombre`, `Foto`, `Precio`, `Descripcion`, `Genero`, `Categoria` y columnas opcionales como `Material`, `Disponible`, `Destacado`, `Foto2`, `Foto3`).
   - **`Configuracion`**: nombre de la tienda, subtítulo, **número de WhatsApp**, moneda (`CLP`), mensaje predeterminado, Instagram y ubicación.
 - `imagenes/` — Carpeta donde guardas las fotos de tus joyas (`.jpg`, `.png`, `.webp`).
 - `index.html`, `css/styles.css`, `js/app.js`, `js/xlsx-reader.js` — Código de la página (100% estático, sin dependencias externas ni compilación).
@@ -25,7 +25,9 @@ Sitio web estático minimalista de joyería que lee los productos y la configura
      - **`Foto`**: nombre del archivo dentro de `imagenes/` (ej. `anillo-oro.jpg`) o una URL completa (`https://...`).
      - **`Precio`**: número sin puntos ni signo (ej. `48990`, la página lo muestra como `$48.990`).
      - **`Descripcion`**: texto completo que aparece al hacer clic en la joya.
-     - *(Opcionales)* `Categoria`, `Material`, `Disponible` (`Sí`/`No`), `Destacado` (`Sí`/`No`), `Foto2`, `Foto3`.
+     - **`Genero`**: `Mujer`, `Hombre` o `Unisex` (las piezas `Unisex` aparecen tanto en Mujer como en Hombre).
+     - **`Categoria`**: tipo de joya (`Anillos`, `Collares`, `Aros`, `Pulseras`, etc.) — al elegir Mujer u Hombre se muestran automáticamente sus categorías disponibles.
+     - *(Opcionales)* `Material`, `Disponible` (`Sí`/`No`), `Destacado` (`Sí`/`No`), `Foto2`, `Foto3`.
    - Guarda las fotos nuevas dentro de la carpeta `imagenes/` con el mismo nombre exacto.
 
 3. **Ver la página en tu computador**:
